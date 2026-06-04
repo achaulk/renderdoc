@@ -1169,6 +1169,10 @@ static const VkExtensionProperties supportedExtensions[] = {
         VK_EXT_DESCRIPTOR_BUFFER_SPEC_VERSION,
     },
     {
+        VK_EXT_DESCRIPTOR_HEAP_EXTENSION_NAME,
+        VK_EXT_DESCRIPTOR_HEAP_SPEC_VERSION,
+    },
+    {
         VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME,
         VK_EXT_DESCRIPTOR_INDEXING_SPEC_VERSION,
     },
@@ -1997,6 +2001,10 @@ static const VkExtensionProperties supportedExtensions[] = {
         VK_KHR_SHADER_TERMINATE_INVOCATION_SPEC_VERSION,
     },
     {
+        VK_KHR_SHADER_UNTYPED_POINTERS_EXTENSION_NAME,
+        VK_KHR_SHADER_UNTYPED_POINTERS_SPEC_VERSION,
+    },
+    {
         VK_KHR_SHARED_PRESENTABLE_IMAGE_EXTENSION_NAME,
         VK_KHR_SHARED_PRESENTABLE_IMAGE_SPEC_VERSION,
     },
@@ -2538,18 +2546,18 @@ VkResult WrappedVulkan::FilterDeviceExtensionProperties(VkPhysicalDevice physDev
         return true;
       }
 
-      if(!strcmp(ext.extensionName, VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME))
+      if(!strcmp(ext.extensionName, VK_EXT_DESCRIPTOR_HEAP_EXTENSION_NAME))
       {
         // require GPDP2
         if(instDevInfo->ext_KHR_get_physical_device_properties2)
         {
-          VkPhysicalDeviceAccelerationStructureFeaturesKHR accStruct = {
-              VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR};
+          VkPhysicalDeviceDescriptorHeapFeaturesEXT heapStruct = {
+              VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_FEATURES_EXT};
           VkPhysicalDeviceFeatures2 base = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
-          base.pNext = &accStruct;
+          base.pNext = &heapStruct;
           ObjDisp(physDev)->GetPhysicalDeviceFeatures2(Unwrap(physDev), &base);
 
-          if(accStruct.accelerationStructureCaptureReplay)
+          if(heapStruct.descriptorHeapCaptureReplay)
           {
             // supported, don't remove
             return false;
@@ -2557,9 +2565,9 @@ VkResult WrappedVulkan::FilterDeviceExtensionProperties(VkPhysicalDevice physDev
           else if(!filterWarned)
           {
             RDCWARN(
-                "VkPhysicalDeviceAccelerationStructureFeaturesKHR."
-                "accelerationStructureCaptureReplay "
-                "is false, can't support capture of VK_KHR_acceleration_structure");
+                "VkPhysicalDeviceDescriptorHeapFeaturesEXT."
+                "descriptorHeapCaptureReplay "
+                "is false, can't support capture of VK_EXT_descriptor_heap");
           }
         }
 
@@ -5058,6 +5066,13 @@ bool WrappedVulkan::ProcessChunk(ReadSerialiser &ser, VulkanChunk chunk)
       return Serialise_vkCmdPushDescriptorSetWithTemplate2(ser, VK_NULL_HANDLE, NULL);
     case VulkanChunk::vkCmdBeginCustomResolveEXT:
       return Serialise_vkCmdBeginCustomResolveEXT(ser, VK_NULL_HANDLE, NULL);
+
+    case VulkanChunk::vkCmdBindResourceHeapEXT:
+      return Serialise_vkCmdBindResourceHeapEXT(ser, VK_NULL_HANDLE, NULL);
+    case VulkanChunk::vkCmdBindSamplerHeapEXT:
+      return Serialise_vkCmdBindSamplerHeapEXT(ser, VK_NULL_HANDLE, NULL);
+    case VulkanChunk::vkCmdPushDataEXT:
+      return Serialise_vkCmdPushDataEXT(ser, VK_NULL_HANDLE, NULL);
 
     case VulkanChunk::SetQueueAnnotation:
       return Serialise_SetQueueAnnotation(ser, VK_NULL_HANDLE, rdcstr(), eRENDERDOC_AnnotationMax,

@@ -1517,6 +1517,9 @@ enum class VulkanChunk : uint32_t
   vkCreateAccelerationStructure2KHR,
   vkCmdDrawIndexedIndirectCount2KHR,
   vkCmdDrawIndirectCount2KHR,
+  vkCmdBindResourceHeapEXT,
+  vkCmdBindSamplerHeapEXT,
+  vkCmdPushDataEXT,
   Max,
 };
 
@@ -1591,6 +1594,7 @@ DECLARE_REFLECTION_STRUCT(VkBindBufferMemoryDeviceGroupInfo);
 DECLARE_REFLECTION_STRUCT(VkBindBufferMemoryInfo);
 DECLARE_REFLECTION_STRUCT(VkBindDescriptorBufferEmbeddedSamplersInfoEXT)
 DECLARE_REFLECTION_STRUCT(VkBindDescriptorSetsInfo)
+DECLARE_REFLECTION_STRUCT(VkBindHeapInfoEXT)
 DECLARE_REFLECTION_STRUCT(VkBindImageMemoryDeviceGroupInfo);
 DECLARE_REFLECTION_STRUCT(VkBindImageMemoryInfo);
 DECLARE_REFLECTION_STRUCT(VkBindImageMemorySwapchainInfoKHR);
@@ -1619,6 +1623,7 @@ DECLARE_REFLECTION_STRUCT(VkCheckpointDataNV);
 DECLARE_REFLECTION_STRUCT(VkCommandBufferAllocateInfo);
 DECLARE_REFLECTION_STRUCT(VkCommandBufferBeginInfo);
 DECLARE_REFLECTION_STRUCT(VkCommandBufferInheritanceConditionalRenderingInfoEXT);
+DECLARE_REFLECTION_STRUCT(VkCommandBufferInheritanceDescriptorHeapInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkCommandBufferInheritanceInfo);
 DECLARE_REFLECTION_STRUCT(VkCommandBufferInheritanceRenderingInfo);
 DECLARE_REFLECTION_STRUCT(VkCommandBufferSubmitInfo);
@@ -1662,6 +1667,7 @@ DECLARE_REFLECTION_STRUCT(VkDescriptorGetInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkDescriptorPoolCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkDescriptorPoolInlineUniformBlockCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkDescriptorSetAllocateInfo);
+DECLARE_REFLECTION_STRUCT(VkDescriptorSetAndBindingMappingEXT);
 DECLARE_REFLECTION_STRUCT(VkDescriptorSetLayoutBindingFlagsCreateInfo)
 DECLARE_REFLECTION_STRUCT(VkDescriptorSetLayoutCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkDescriptorSetLayoutSupport);
@@ -1738,6 +1744,7 @@ DECLARE_REFLECTION_STRUCT(VkImageCompressionPropertiesEXT);
 DECLARE_REFLECTION_STRUCT(VkImageCopy2);
 DECLARE_REFLECTION_STRUCT(VkImageCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkImageCreateFlags2CreateInfoKHR);
+DECLARE_REFLECTION_STRUCT(VkImageDescriptorInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkImageDrmFormatModifierExplicitCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkImageDrmFormatModifierListCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkImageDrmFormatModifierPropertiesEXT);
@@ -1765,6 +1772,7 @@ DECLARE_REFLECTION_STRUCT(VkImageViewUsage2CreateInfoKHR);
 DECLARE_REFLECTION_STRUCT(VkImportFenceFdInfoKHR);
 DECLARE_REFLECTION_STRUCT(VkImportMemoryFdInfoKHR);
 DECLARE_REFLECTION_STRUCT(VkImportSemaphoreFdInfoKHR);
+DECLARE_REFLECTION_STRUCT(VkIndirectCommandsLayoutPushDataTokenNV);
 DECLARE_REFLECTION_STRUCT(VkInstanceCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkLayerSettingsCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkLayerDeviceCreateInfo);
@@ -1795,6 +1803,7 @@ DECLARE_REFLECTION_STRUCT(VkOpaqueCaptureDescriptorDataCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkPastPresentationTimingEXT);
 DECLARE_REFLECTION_STRUCT(VkPastPresentationTimingInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkPastPresentationTimingPropertiesEXT);
+DECLARE_REFLECTION_STRUCT(VkOpaqueCaptureDataCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkPastPresentationTimingGOOGLE);
 DECLARE_REFLECTION_STRUCT(VkPerformanceCounterDescriptionKHR);
 DECLARE_REFLECTION_STRUCT(VkPerformanceCounterKHR);
@@ -1829,6 +1838,9 @@ DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDescriptorBufferFeaturesEXT);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDescriptorBufferPropertiesEXT);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDescriptorIndexingFeatures)
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDescriptorIndexingProperties)
+DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDescriptorHeapFeaturesEXT);
+DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDescriptorHeapPropertiesEXT);
+DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDescriptorHeapTensorPropertiesARM);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDeviceAddressCommandsFeaturesKHR);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDiagnosticsConfigFeaturesNV);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceDiscardRectanglePropertiesEXT);
@@ -1990,6 +2002,7 @@ DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceShaderSubgroupUniformControlFlowFeatur
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceShaderTerminateInvocationFeatures);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceShaderTileImageFeaturesEXT);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceShaderTileImagePropertiesEXT);
+DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceShaderUntypedPointersFeaturesKHR)
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceSparseImageFormatInfo2);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceSubgroupProperties);
 DECLARE_REFLECTION_STRUCT(VkPhysicalDeviceSubgroupSizeControlFeatures);
@@ -2077,6 +2090,7 @@ DECLARE_REFLECTION_STRUCT(VkPresentWait2InfoKHR);
 DECLARE_REFLECTION_STRUCT(VkPrivateDataSlotCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkProtectedSubmitInfo);
 DECLARE_REFLECTION_STRUCT(VkPushConstantsInfo)
+DECLARE_REFLECTION_STRUCT(VkPushDataInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkPushDescriptorSetInfo)
 DECLARE_REFLECTION_STRUCT(VkPushDescriptorSetWithTemplateInfo)
 DECLARE_REFLECTION_STRUCT(VkQueryPoolCreateInfo);
@@ -2109,11 +2123,13 @@ DECLARE_REFLECTION_STRUCT(VkRenderPassInputAttachmentAspectCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkRenderPassMultiviewCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkRenderPassSampleLocationsBeginInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkResolveImageInfo2);
+DECLARE_REFLECTION_STRUCT(VkResourceDescriptorInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkSampleLocationsInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkSamplerBorderColorComponentMappingCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkSamplerCaptureDescriptorDataInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkSamplerCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkSamplerCustomBorderColorCreateInfoEXT);
+DECLARE_REFLECTION_STRUCT(VkSamplerCustomBorderColorIndexCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkSamplerReductionModeCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkSamplerYcbcrConversionCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkSamplerYcbcrConversionImageFormatProperties);
@@ -2126,6 +2142,7 @@ DECLARE_REFLECTION_STRUCT(VkSemaphoreTypeCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkSemaphoreWaitInfo);
 DECLARE_REFLECTION_STRUCT(VkSetDescriptorBufferOffsetsInfoEXT)
 DECLARE_REFLECTION_STRUCT(VkShaderCreateInfoEXT);
+DECLARE_REFLECTION_STRUCT(VkShaderDescriptorSetAndBindingMappingInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkShaderModuleCreateInfo);
 DECLARE_REFLECTION_STRUCT(VkShaderModuleValidationCacheCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkSharedPresentSurfaceCapabilitiesKHR);
@@ -2141,6 +2158,7 @@ DECLARE_REFLECTION_STRUCT(VkSubpassDescriptionDepthStencilResolve);
 DECLARE_REFLECTION_STRUCT(VkSubpassEndInfo);
 DECLARE_REFLECTION_STRUCT(VkSubpassResolvePerformanceQueryEXT);
 DECLARE_REFLECTION_STRUCT(VkSubpassSampleLocationsEXT);
+DECLARE_REFLECTION_STRUCT(VkSubsampledImageFormatPropertiesEXT);
 DECLARE_REFLECTION_STRUCT(VkSubresourceHostMemcpySize);
 DECLARE_REFLECTION_STRUCT(VkSubresourceLayout2);
 DECLARE_REFLECTION_STRUCT(VkSurfaceCapabilities2EXT);
@@ -2163,6 +2181,7 @@ DECLARE_REFLECTION_STRUCT(VkSwapchainPresentScalingCreateInfoKHR);
 DECLARE_REFLECTION_STRUCT(VkSwapchainTimeDomainPropertiesEXT);
 DECLARE_REFLECTION_STRUCT(VkSwapchainTimingPropertiesEXT);
 DECLARE_REFLECTION_STRUCT(VkTextureLODGatherFormatPropertiesAMD);
+DECLARE_REFLECTION_STRUCT(VkTexelBufferDescriptorInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkTimelineSemaphoreSubmitInfo);
 DECLARE_REFLECTION_STRUCT(VkValidationCacheCreateInfoEXT);
 DECLARE_REFLECTION_STRUCT(VkValidationFeaturesEXT);
@@ -3061,6 +3080,8 @@ DECLARE_REFLECTION_ENUM(VkGeometryFlagBitsKHR);
 DECLARE_REFLECTION_ENUM(VkGeometryInstanceFlagBitsKHR);
 DECLARE_REFLECTION_ENUM(VkGeometryTypeKHR);
 DECLARE_REFLECTION_ENUM(VkGraphicsPipelineLibraryFlagBitsEXT);
+DECLARE_REFLECTION_ENUM(VkHostAddressRangeEXT);
+DECLARE_REFLECTION_ENUM(VkHostAddressRangeConstEXT);
 DECLARE_REFLECTION_ENUM(VkHostImageCopyFlagBits);
 DECLARE_REFLECTION_ENUM(VkImageAspectFlagBits);
 DECLARE_REFLECTION_ENUM(VkImageCompressionFixedRateFlagBitsEXT);

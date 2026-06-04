@@ -411,6 +411,22 @@ void VulkanRenderState::BindDescriptorBuffers(WrappedVulkan *vk, VkCommandBuffer
 
     ObjDisp(cmd)->CmdBindDescriptorBuffersEXT(Unwrap(cmd), bufferCount, bind.data());
   }
+  else
+  {
+    if(descHeapResource.range.address != 0)
+    {
+      VkBindHeapInfoEXT resource{VK_STRUCTURE_TYPE_BIND_HEAP_INFO_EXT, nullptr,
+                                 descHeapResource.range, descHeapResource.reservedOffset,
+                                 descHeapResource.reservedSize};
+      ObjDisp(cmd)->CmdBindResourceHeapEXT(Unwrap(cmd), &resource);
+    }
+    if(descHeapSampler.range.address != 0)
+    {
+      VkBindHeapInfoEXT sampler{VK_STRUCTURE_TYPE_BIND_HEAP_INFO_EXT, nullptr, descHeapSampler.range,
+                                descHeapSampler.reservedOffset, descHeapSampler.reservedSize};
+      ObjDisp(cmd)->CmdBindSamplerHeapEXT(Unwrap(cmd), &sampler);
+    }
+  }
 }
 
 void VulkanRenderState::BindPipeline(WrappedVulkan *vk, VkCommandBuffer cmd,
@@ -450,6 +466,12 @@ void VulkanRenderState::BindPipeline(WrappedVulkan *vk, VkCommandBuffer cmd,
         ObjDisp(cmd)->CmdPushConstants(Unwrap(cmd), Unwrap(layout), pushRanges[i].stageFlags,
                                        pushRanges[i].offset, pushRanges[i].size,
                                        pushconsts + pushRanges[i].offset);
+      if(pushDataSize > 0)
+      {
+        VkPushDataInfoEXT push{
+            VK_STRUCTURE_TYPE_PUSH_DATA_INFO_EXT, nullptr, 0, {pushconsts, pushDataSize}};
+        ObjDisp(cmd)->CmdPushDataEXT(Unwrap(cmd), &push);
+      }
     }
     else if(binding == BindInitial)
     {
@@ -487,6 +509,12 @@ void VulkanRenderState::BindPipeline(WrappedVulkan *vk, VkCommandBuffer cmd,
         ObjDisp(cmd)->CmdPushConstants(Unwrap(cmd), Unwrap(layout), pushRanges[i].stageFlags,
                                        pushRanges[i].offset, pushRanges[i].size,
                                        pushconsts + pushRanges[i].offset);
+      if(pushDataSize > 0)
+      {
+        VkPushDataInfoEXT push{
+            VK_STRUCTURE_TYPE_PUSH_DATA_INFO_EXT, nullptr, 0, {pushconsts, pushDataSize}};
+        ObjDisp(cmd)->CmdPushDataEXT(Unwrap(cmd), &push);
+      }
 
       BindDescriptorSetsForPipeline(vk, cmd, compute, VK_PIPELINE_BIND_POINT_COMPUTE);
     }
@@ -517,6 +545,12 @@ void VulkanRenderState::BindPipeline(WrappedVulkan *vk, VkCommandBuffer cmd,
         ObjDisp(cmd)->CmdPushConstants(Unwrap(cmd), Unwrap(layout), pushRanges[i].stageFlags,
                                        pushRanges[i].offset, pushRanges[i].size,
                                        pushconsts + pushRanges[i].offset);
+      if(pushDataSize > 0)
+      {
+        VkPushDataInfoEXT push{
+            VK_STRUCTURE_TYPE_PUSH_DATA_INFO_EXT, nullptr, 0, {pushconsts, pushDataSize}};
+        ObjDisp(cmd)->CmdPushDataEXT(Unwrap(cmd), &push);
+      }
 
       BindDescriptorSetsForPipeline(vk, cmd, rt, VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR);
     }
@@ -1506,5 +1540,11 @@ void VulkanRenderState::BindLastPushConstants(WrappedVulkan *vk, VkCommandBuffer
       ObjDisp(cmd)->CmdPushConstants(Unwrap(cmd), Unwrap(layout), pushRanges[i].stageFlags,
                                      pushRanges[i].offset, pushRanges[i].size,
                                      pushconsts + pushRanges[i].offset);
+  }
+  if(pushDataSize > 0)
+  {
+    VkPushDataInfoEXT push{
+        VK_STRUCTURE_TYPE_PUSH_DATA_INFO_EXT, nullptr, 0, {pushconsts, pushDataSize}};
+    ObjDisp(cmd)->CmdPushDataEXT(Unwrap(cmd), &push);
   }
 }

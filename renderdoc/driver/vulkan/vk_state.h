@@ -177,6 +177,8 @@ struct VulkanRenderState
   byte pushconsts[1024] = {};
   // the actual number of bytes that have been uploaded
   uint32_t pushConstSize = 0;
+  // the actual number of bytes that have been uploaded via vkCmdPushDataEXT
+  uint32_t pushDataSize = 0;
   // the layout last used to push. Used for handling cases where we are rebinding
   // partial/temporarily invalid state like if we are resetting state after a discard pattern and
   // the command buffer has only pushed some constants but not yet bound a pipeline
@@ -235,6 +237,15 @@ struct VulkanRenderState
     ResourceId pushBuffer;
   };
   rdcarray<DescriptorBuffer> descBufs;
+
+  struct DescriptorHeap
+  {
+    VkDeviceAddressRangeEXT range;
+    VkDeviceAddress reservedOffset;
+    VkDeviceAddress reservedSize;
+  };
+  DescriptorHeap descHeapResource{};
+  DescriptorHeap descHeapSampler{};
 
   struct IdxBuffer
   {

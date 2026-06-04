@@ -564,7 +564,9 @@
   DeclExt(NV_device_diagnostic_checkpoints);           \
   DeclExt(EXT_depth_bias_control);                     \
   DeclExt(EXT_present_timing);                         \
-  DeclExt(KHR_device_address_commands);
+  DeclExt(KHR_device_address_commands);                \
+  DeclExt(EXT_descriptor_heap);                        \
+  DeclExt(KHR_shader_untyped_pointers);
 
 // for simplicity and since the check itself is platform agnostic,
 // these aren't protected in platform defines
@@ -715,7 +717,9 @@
   CheckExt(NV_device_diagnostic_checkpoints, VKXX);           \
   CheckExt(EXT_depth_bias_control, VKXX);                     \
   CheckExt(EXT_present_timing, VKXX);                         \
-  CheckExt(KHR_device_address_commands, VKXX);
+  CheckExt(KHR_device_address_commands, VKXX);                \
+  CheckExt(EXT_descriptor_heap, VKXX);                        \
+  CheckExt(KHR_shader_untyped_pointers, VKXX);
 
 #define HookInitVulkanInstanceExts_PhysDev()                                                         \
   HookInitExtension(KHR_surface, GetPhysicalDeviceSurfaceSupportKHR);                                \
@@ -765,6 +769,7 @@
   HookInitExtension(EXT_acquire_drm_display, AcquireDrmDisplayEXT);                                  \
   HookInitExtension(EXT_acquire_drm_display, GetDrmDisplayEXT);                                      \
   HookInitExtension(KHR_calibrated_timestamps, GetPhysicalDeviceCalibrateableTimeDomainsKHR);        \
+  HookInitExtension(EXT_descriptor_heap, GetPhysicalDeviceDescriptorSizeEXT);                        \
   HookInitExtension_PhysDev_Win32();                                                                 \
   HookInitExtension_PhysDev_Linux();                                                                 \
   HookInitExtension_PhysDev_Android();                                                               \
@@ -1151,6 +1156,15 @@
   HookInitExtension(KHR_device_address_commands, CmdDrawIndexedIndirectCount2KHR);                   \
   HookInitExtension(KHR_device_address_commands, CmdDrawIndirectCount2KHR);                          \
   HookInitExtension(KHR_device_address_commands, CreateAccelerationStructure2KHR);                   \
+  HookInitExtension(EXT_descriptor_heap, CmdBindResourceHeapEXT);                                    \
+  HookInitExtension(EXT_descriptor_heap, CmdBindSamplerHeapEXT);                                     \
+  HookInitExtension(EXT_descriptor_heap, CmdPushDataEXT);                                            \
+  HookInitExtension(EXT_descriptor_heap, GetImageOpaqueCaptureDataEXT);                              \
+  HookInitExtension(EXT_descriptor_heap, WriteResourceDescriptorsEXT);                               \
+  HookInitExtension(EXT_descriptor_heap, WriteSamplerDescriptorsEXT);                                \
+  HookInitExtension(EXT_descriptor_heap, GetTensorOpaqueCaptureDataARM);                             \
+  HookInitExtension(EXT_descriptor_heap, RegisterCustomBorderColorEXT);                              \
+  HookInitExtension(EXT_descriptor_heap, UnregisterCustomBorderColorEXT);                            \
   HookInitExtension_Device_Win32();                                                                  \
   HookInitExtension_Device_Linux();                                                                  \
   HookInitExtension_Device_Android();                                                                \
@@ -2199,6 +2213,28 @@
               const VkAccelerationStructureCreateInfo2KHR *, pCreateInfo,                            \
               const VkAllocationCallbacks *, pAllocator, VkAccelerationStructureKHR *,               \
               pAccelerationStructure);                                                               \
+  HookDefine2(void, vkCmdBindResourceHeapEXT, VkCommandBuffer, commandBuffer,                        \
+              const VkBindHeapInfoEXT *, pBindInfo);                                                 \
+  HookDefine2(void, vkCmdBindSamplerHeapEXT, VkCommandBuffer, commandBuffer,                         \
+              const VkBindHeapInfoEXT *, pBindInfo);                                                 \
+  HookDefine2(void, vkCmdPushDataEXT, VkCommandBuffer, commandBuffer, const VkPushDataInfoEXT *,     \
+              pPushDataInfo);                                                                        \
+  HookDefine4(VkResult, vkGetImageOpaqueCaptureDataEXT, VkDevice, device, uint32_t, imageCount,      \
+              const VkImage *, pImages, VkHostAddressRangeEXT *, pDatas);                            \
+  HookDefine2(VkDeviceSize, vkGetPhysicalDeviceDescriptorSizeEXT, VkPhysicalDevice,                  \
+              physicalDevice, VkDescriptorType, descriptorType);                                     \
+  HookDefine4(VkResult, vkWriteResourceDescriptorsEXT, VkDevice, device, uint32_t, resourceCount,    \
+              const VkResourceDescriptorInfoEXT *, pResources, VkHostAddressRangeEXT *,              \
+              pDescriptors);                                                                         \
+  HookDefine4(VkResult, vkWriteSamplerDescriptorsEXT, VkDevice, device, uint32_t, samplerCount,      \
+              const VkSamplerCreateInfo *, pSamplers, VkHostAddressRangeEXT *, pDescriptors);        \
+  HookDefine4(VkResult, vkGetTensorOpaqueCaptureDataARM, VkDevice, device, uint32_t, tensorCount,    \
+              const VkTensorARM *, pTensors, VkHostAddressRangeEXT *, pDatas);                       \
+  HookDefine4(VkResult, vkRegisterCustomBorderColorEXT, VkDevice, device,                            \
+              const VkSamplerCustomBorderColorCreateInfoEXT *, pBorderColor, VkBool32,               \
+              requestIndex, uint32_t *, pIndex);                                                     \
+  HookDefine2(void, vkUnregisterCustomBorderColorEXT, VkDevice, device, uint32_t, index);            \
+                                                                                                     \
   HookDefine_Win32();                                                                                \
   HookDefine_Linux();                                                                                \
   HookDefine_Android();                                                                              \

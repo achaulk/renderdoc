@@ -3322,6 +3322,18 @@ void WrappedVulkan::vkDestroyDeferredOperationKHR(VkDevice device, VkDeferredOpe
   return ObjDisp(device)->DestroyDeferredOperationKHR(Unwrap(device), operation, NULL);
 }
 
+VkResult WrappedVulkan::vkRegisterCustomBorderColorEXT(
+    VkDevice device, const VkSamplerCustomBorderColorCreateInfoEXT *pBorderColor,
+    VkBool32 requestIndex, uint32_t *pIndex)
+{
+  return ObjDisp(device)->RegisterCustomBorderColorEXT(Unwrap(device), pBorderColor, requestIndex,
+                                                       pIndex);
+}
+void WrappedVulkan::vkUnregisterCustomBorderColorEXT(VkDevice device, uint32_t index)
+{
+  return ObjDisp(device)->UnregisterCustomBorderColorEXT(Unwrap(device), index);
+}
+
 INSTANTIATE_FUNCTION_SERIALISED(VkResult, vkCreateSampler, VkDevice device,
                                 const VkSamplerCreateInfo *pCreateInfo,
                                 const VkAllocationCallbacks *, VkSampler *pSampler);
@@ -3375,3 +3387,9 @@ INSTANTIATE_FUNCTION_SERIALISED(void, SetCommandAnnotation, VkCommandBuffer cmd,
 INSTANTIATE_FUNCTION_SERIALISED(void, SetQueueAnnotation, VkQueue queue, rdcstr key,
                                 RENDERDOC_AnnotationType valueType, uint32_t valueVectorWidth,
                                 RENDERDOC_AnnotationValue value);
+
+INSTANTIATE_FUNCTION_SERIALISED(VkResult, vkRegisterCustomBorderColorEXT, VkDevice device,
+                                const VkSamplerCustomBorderColorCreateInfoEXT *pBorderColor,
+                                VkBool32 requestIndex, uint32_t *pIndex);
+INSTANTIATE_FUNCTION_SERIALISED(void, vkUnregisterCustomBorderColorEXT, VkDevice device,
+                                uint32_t index);

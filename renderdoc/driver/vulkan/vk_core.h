@@ -3432,4 +3432,29 @@ public:
                                 const VkAccelerationStructureCreateInfo2KHR *pCreateInfo,
                                 const VkAllocationCallbacks *pAllocator,
                                 VkAccelerationStructureKHR *pAccelerationStructure);
+  // VK_EXT_descriptor_heap
+  IMPLEMENT_FUNCTION_SERIALISED(void, vkCmdBindResourceHeapEXT, VkCommandBuffer commandBuffer,
+                                const VkBindHeapInfoEXT *pBindInfo);
+  IMPLEMENT_FUNCTION_SERIALISED(void, vkCmdBindSamplerHeapEXT, VkCommandBuffer commandBuffer,
+                                const VkBindHeapInfoEXT *pBindInfo);
+  IMPLEMENT_FUNCTION_SERIALISED(void, vkCmdPushDataEXT, VkCommandBuffer commandBuffer,
+                                const VkPushDataInfoEXT *pPushDataInfo);
+  VkResult vkGetImageOpaqueCaptureDataEXT(VkDevice device, uint32_t imageCount,
+                                          const VkImage *pImages, VkHostAddressRangeEXT *pDatas);
+  VkDeviceSize vkGetPhysicalDeviceDescriptorSizeEXT(VkPhysicalDevice physicalDevice,
+                                            VkDescriptorType descriptorType);
+  VkResult vkWriteResourceDescriptorsEXT(VkDevice device, uint32_t resourceCount,
+                                         const VkResourceDescriptorInfoEXT *pResources,
+                                         VkHostAddressRangeEXT *pDescriptors);
+  VkResult vkWriteSamplerDescriptorsEXT(VkDevice device, uint32_t samplerCount,
+                                        const VkSamplerCreateInfo *pSamplers,
+                                        VkHostAddressRangeEXT *pDescriptors);
+  VkResult vkGetTensorOpaqueCaptureDataARM(VkDevice device, uint32_t tensorCount,
+                                           const VkTensorARM *pTensors,
+                                           VkHostAddressRangeEXT *pDatas);
+  IMPLEMENT_FUNCTION_SERIALISED(VkResult, vkRegisterCustomBorderColorEXT, VkDevice device,
+                                const VkSamplerCustomBorderColorCreateInfoEXT *pBorderColor,
+                                VkBool32 requestIndex, uint32_t *pIndex);
+  IMPLEMENT_FUNCTION_SERIALISED(void, vkUnregisterCustomBorderColorEXT, VkDevice device,
+                                uint32_t index);
 };

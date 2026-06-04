@@ -10349,6 +10349,309 @@ void WrappedVulkan::vkCmdEndTransformFeedback2EXT(
   }
 }
 
+void WrappedVulkan::vkCmdBindResourceHeapEXT(VkCommandBuffer commandBuffer,
+                                             const VkBindHeapInfoEXT *pBindInfo)
+{
+  SCOPED_DBG_SINK();
+  SERIALISE_TIME_CALL(
+      ObjDisp(commandBuffer)->CmdBindResourceHeapEXT(Unwrap(commandBuffer), pBindInfo));
+
+  if(IsCaptureMode(m_State))
+  {
+    VkResourceRecord *record = GetRecord(commandBuffer);
+
+    CACHE_THREAD_SERIALISER();
+    ser.SetActionChunk();
+    SCOPED_SERIALISE_CHUNK(VulkanChunk::vkCmdBindResourceHeapEXT);
+    Serialise_vkCmdBindResourceHeapEXT(ser, commandBuffer, pBindInfo);
+
+    record->AddChunk(scope.Get(&record->cmdInfo->alloc));
+  }
+}
+
+void WrappedVulkan::vkCmdBindSamplerHeapEXT(VkCommandBuffer commandBuffer,
+                                            const VkBindHeapInfoEXT *pBindInfo)
+{
+  SCOPED_DBG_SINK();
+  SERIALISE_TIME_CALL(ObjDisp(commandBuffer)->CmdBindSamplerHeapEXT(Unwrap(commandBuffer), pBindInfo));
+
+  if(IsCaptureMode(m_State))
+  {
+    VkResourceRecord *record = GetRecord(commandBuffer);
+
+    CACHE_THREAD_SERIALISER();
+    ser.SetActionChunk();
+    SCOPED_SERIALISE_CHUNK(VulkanChunk::vkCmdBindSamplerHeapEXT);
+    Serialise_vkCmdBindSamplerHeapEXT(ser, commandBuffer, pBindInfo);
+
+    record->AddChunk(scope.Get(&record->cmdInfo->alloc));
+  }
+}
+
+void WrappedVulkan::vkCmdPushDataEXT(VkCommandBuffer commandBuffer,
+                                     const VkPushDataInfoEXT *pPushDataInfo)
+{
+  SCOPED_DBG_SINK();
+  SERIALISE_TIME_CALL(ObjDisp(commandBuffer)->CmdPushDataEXT(Unwrap(commandBuffer), pPushDataInfo));
+
+  if(IsCaptureMode(m_State))
+  {
+    VkResourceRecord *record = GetRecord(commandBuffer);
+
+    CACHE_THREAD_SERIALISER();
+    ser.SetActionChunk();
+    SCOPED_SERIALISE_CHUNK(VulkanChunk::vkCmdPushDataEXT);
+    Serialise_vkCmdPushDataEXT(ser, commandBuffer, pPushDataInfo);
+
+    record->AddChunk(scope.Get(&record->cmdInfo->alloc));
+  }
+}
+
+template <typename SerialiserType>
+bool WrappedVulkan::Serialise_vkCmdBindResourceHeapEXT(SerialiserType &ser,
+                                                       VkCommandBuffer commandBuffer,
+                                                       const VkBindHeapInfoEXT *pBindInfo)
+{
+  SERIALISE_ELEMENT(commandBuffer);
+  SERIALISE_ELEMENT_LOCAL(BindHeapInfoEXT, *pBindInfo).Important();
+
+  Serialise_DebugMessages(ser);
+
+  SERIALISE_CHECK_READ_ERRORS();
+
+  if(IsReplayingAndReading())
+  {
+    m_LastCmdBufferID = GetResID(commandBuffer);
+
+    size_t memSize = GetNextPatchSize(pBindInfo);
+    byte *tempMem = GetTempMemory(memSize);
+    VkBindHeapInfoEXT *unwrappedInfo = UnwrapStructAndChain(m_State, tempMem, &BindHeapInfoEXT);
+
+    if(IsActiveReplaying(m_State))
+    {
+      if(InRerecordRange(m_LastCmdBufferID))
+      {
+        commandBuffer = RerecordCmdBuf(m_LastCmdBufferID);
+        ObjDisp(commandBuffer)->CmdBindResourceHeapEXT(Unwrap(commandBuffer), unwrappedInfo);
+
+        {
+          VulkanRenderState &renderstate = GetCmdRenderState();
+
+          renderstate.descHeapResource.range = unwrappedInfo->heapRange;
+          renderstate.descHeapResource.reservedOffset = unwrappedInfo->reservedRangeOffset;
+          renderstate.descHeapResource.reservedSize = unwrappedInfo->reservedRangeSize;
+
+          // all push constant data is invalid
+          renderstate.pushConstSize = 0;
+          renderstate.pushLayout = ResourceId::Null();
+
+          // all descriptor buffers are unbound
+          renderstate.descBufs.resize(0);
+
+          // all descriptor sets are invalid
+          for(VkPipelineBindPoint bindPoint :
+              {VK_PIPELINE_BIND_POINT_GRAPHICS, VK_PIPELINE_BIND_POINT_COMPUTE,
+               VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR})
+          {
+            VulkanStatePipeline &pipe = renderstate.GetPipeline(bindPoint);
+            pipe.lastBoundDescBufSet = -1;
+            pipe.lastBoundDescSet = -1;
+
+            for(uint32_t i = 0; i < pipe.descSets.size(); i++)
+              if(pipe.descSets[i].descSet == ResourceId())
+                pipe.descSets[i] = {};
+          }
+        }
+      }
+    }
+    else
+    {
+      // track while reading, for resource usage
+      {
+        VulkanRenderState &renderstate = m_BakedCmdBufferInfo[m_LastCmdBufferID].state;
+
+        renderstate.descHeapResource.range = unwrappedInfo->heapRange;
+
+        // all push constant data is invalid
+        renderstate.pushConstSize = 0;
+        renderstate.pushLayout = ResourceId::Null();
+
+        // all descriptor buffers are unbound
+        renderstate.descBufs.resize(0);
+
+        // all descriptor sets are invalid
+        for(VkPipelineBindPoint bindPoint :
+            {VK_PIPELINE_BIND_POINT_GRAPHICS, VK_PIPELINE_BIND_POINT_COMPUTE,
+             VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR})
+        {
+          VulkanStatePipeline &pipe = renderstate.GetPipeline(bindPoint);
+          pipe.lastBoundDescBufSet = -1;
+          pipe.lastBoundDescSet = -1;
+
+          for(uint32_t i = 0; i < pipe.descSets.size(); i++)
+            if(pipe.descSets[i].descSet == ResourceId())
+              pipe.descSets[i] = {};
+        }
+
+        VersionDescriptorBuffers(commandBuffer);
+      }
+
+      ObjDisp(commandBuffer)->CmdBindResourceHeapEXT(Unwrap(commandBuffer), unwrappedInfo);
+    }
+  }
+
+  return true;
+}
+
+template <typename SerialiserType>
+bool WrappedVulkan::Serialise_vkCmdBindSamplerHeapEXT(SerialiserType &ser,
+                                                      VkCommandBuffer commandBuffer,
+                                                      const VkBindHeapInfoEXT *pBindInfo)
+{
+  SERIALISE_ELEMENT(commandBuffer);
+  SERIALISE_ELEMENT_LOCAL(BindHeapInfoEXT, *pBindInfo).Important();
+
+  Serialise_DebugMessages(ser);
+
+  SERIALISE_CHECK_READ_ERRORS();
+
+  if(IsReplayingAndReading())
+  {
+    m_LastCmdBufferID = GetResID(commandBuffer);
+
+    size_t memSize = GetNextPatchSize(pBindInfo);
+    byte *tempMem = GetTempMemory(memSize);
+    VkBindHeapInfoEXT *unwrappedInfo = UnwrapStructAndChain(m_State, tempMem, &BindHeapInfoEXT);
+
+    if(IsActiveReplaying(m_State))
+    {
+      if(InRerecordRange(m_LastCmdBufferID))
+      {
+        commandBuffer = RerecordCmdBuf(m_LastCmdBufferID);
+        ObjDisp(commandBuffer)->CmdBindSamplerHeapEXT(Unwrap(commandBuffer), unwrappedInfo);
+
+        {
+          VulkanRenderState &renderstate = GetCmdRenderState();
+
+          renderstate.descHeapSampler.range = unwrappedInfo->heapRange;
+          renderstate.descHeapSampler.reservedOffset = unwrappedInfo->reservedRangeOffset;
+          renderstate.descHeapSampler.reservedSize = unwrappedInfo->reservedRangeSize;
+
+          // all push constant data is invalid
+          renderstate.pushConstSize = 0;
+          renderstate.pushLayout = ResourceId::Null();
+
+          // all descriptor buffers are unbound
+          renderstate.descBufs.resize(0);
+
+          // all descriptor sets are invalid
+          for(VkPipelineBindPoint bindPoint :
+              {VK_PIPELINE_BIND_POINT_GRAPHICS, VK_PIPELINE_BIND_POINT_COMPUTE,
+               VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR})
+          {
+            VulkanStatePipeline &pipe = renderstate.GetPipeline(bindPoint);
+            pipe.lastBoundDescBufSet = -1;
+            pipe.lastBoundDescSet = -1;
+
+            for(uint32_t i = 0; i < pipe.descSets.size(); i++)
+              if(pipe.descSets[i].descSet == ResourceId())
+                pipe.descSets[i] = {};
+          }
+        }
+      }
+    }
+    else
+    {
+      // track while reading, for resource usage
+      {
+        VulkanRenderState &renderstate = m_BakedCmdBufferInfo[m_LastCmdBufferID].state;
+
+        renderstate.descHeapSampler.range = unwrappedInfo->heapRange;
+
+        // all push constant data is invalid
+        renderstate.pushConstSize = 0;
+        renderstate.pushLayout = ResourceId::Null();
+
+        // all descriptor buffers are unbound
+        renderstate.descBufs.resize(0);
+
+        // all descriptor sets are invalid
+        for(VkPipelineBindPoint bindPoint :
+            {VK_PIPELINE_BIND_POINT_GRAPHICS, VK_PIPELINE_BIND_POINT_COMPUTE,
+             VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR})
+        {
+          VulkanStatePipeline &pipe = renderstate.GetPipeline(bindPoint);
+          pipe.lastBoundDescBufSet = -1;
+          pipe.lastBoundDescSet = -1;
+
+          for(uint32_t i = 0; i < pipe.descSets.size(); i++)
+            if(pipe.descSets[i].descSet == ResourceId())
+              pipe.descSets[i] = {};
+        }
+
+        VersionDescriptorBuffers(commandBuffer);
+      }
+
+      ObjDisp(commandBuffer)->CmdBindSamplerHeapEXT(Unwrap(commandBuffer), unwrappedInfo);
+    }
+  }
+
+  return true;
+}
+
+template <typename SerialiserType>
+bool WrappedVulkan::Serialise_vkCmdPushDataEXT(SerialiserType &ser, VkCommandBuffer commandBuffer,
+                                               const VkPushDataInfoEXT *pPushDataInfo)
+{
+  SERIALISE_ELEMENT(commandBuffer);
+  SERIALISE_ELEMENT_LOCAL(PushDataInfoEXT, *pPushDataInfo).Important();
+
+  Serialise_DebugMessages(ser);
+
+  SERIALISE_CHECK_READ_ERRORS();
+
+  if(IsReplayingAndReading())
+  {
+    m_LastCmdBufferID = GetResID(commandBuffer);
+
+    size_t memSize = GetNextPatchSize(pPushDataInfo);
+    byte *tempMem = GetTempMemory(memSize);
+    VkPushDataInfoEXT *unwrappedInfo = UnwrapStructAndChain(m_State, tempMem, &PushDataInfoEXT);
+
+    if(IsActiveReplaying(m_State))
+    {
+      if(InRerecordRange(m_LastCmdBufferID))
+      {
+        commandBuffer = RerecordCmdBuf(m_LastCmdBufferID);
+        ObjDisp(commandBuffer)
+            ->CmdPushDataEXT(Unwrap(commandBuffer), unwrappedInfo);
+
+        {
+          uint32_t start = unwrappedInfo->offset;
+          uint32_t length = uint32_t(unwrappedInfo->data.size);
+
+          VulkanRenderState &renderstate = GetCmdRenderState();
+          RDCASSERT(start + length < (uint32_t)ARRAY_COUNT(renderstate.pushconsts));
+
+          memcpy(renderstate.pushconsts + start, unwrappedInfo->data.address, length);
+
+          renderstate.pushConstSize = 0;
+          renderstate.pushLayout = ResourceId::Null();
+          renderstate.pushDataSize = RDCMAX(renderstate.pushDataSize, start + length);
+
+          m_PushCommandBuffer = GetResourceManager()->GetUnreplacedID(m_LastCmdBufferID);
+        }
+      }
+    }
+    else
+    {
+      ObjDisp(commandBuffer)->CmdPushDataEXT(Unwrap(commandBuffer), unwrappedInfo);
+    }
+  }
+
+  return true;
+}
+
 INSTANTIATE_FUNCTION_SERIALISED(VkResult, vkCreateCommandPool, VkDevice device,
                                 const VkCommandPoolCreateInfo *pCreateInfo,
                                 const VkAllocationCallbacks *, VkCommandPool *pCommandPool);
@@ -10609,3 +10912,10 @@ INSTANTIATE_FUNCTION_SERIALISED(void, vkCmdBindTransformFeedbackBuffers2EXT,
 INSTANTIATE_FUNCTION_SERIALISED(void, vkCmdEndTransformFeedback2EXT, VkCommandBuffer commandBuffer,
                                 uint32_t firstCounterRange, uint32_t counterRangeCount,
                                 const VkBindTransformFeedbackBuffer2InfoEXT *pCounterInfos);
+
+INSTANTIATE_FUNCTION_SERIALISED(void, vkCmdBindResourceHeapEXT, VkCommandBuffer commandBuffer,
+                                const VkBindHeapInfoEXT *pBindInfo);
+INSTANTIATE_FUNCTION_SERIALISED(void, vkCmdBindSamplerHeapEXT, VkCommandBuffer commandBuffer,
+                                const VkBindHeapInfoEXT *pBindInfo);
+INSTANTIATE_FUNCTION_SERIALISED(void, vkCmdPushDataEXT, VkCommandBuffer commandBuffer,
+                                const VkPushDataInfoEXT *pPushDataInfo);

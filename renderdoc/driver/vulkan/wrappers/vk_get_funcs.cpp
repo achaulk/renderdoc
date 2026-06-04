@@ -1626,3 +1626,55 @@ void WrappedVulkan::vkGetQueueCheckpointData2NV(VkQueue queue, uint32_t *pCheckp
   return ObjDisp(queue)->GetQueueCheckpointData2NV(Unwrap(queue), pCheckpointDataCount,
                                                    pCheckpointData);
 }
+VkResult WrappedVulkan::vkGetImageOpaqueCaptureDataEXT(VkDevice device, uint32_t imageCount,
+                                                       const VkImage *pImages,
+                                                       VkHostAddressRangeEXT *pDatas)
+{
+  return ObjDisp(device)->GetImageOpaqueCaptureDataEXT(Unwrap(device), imageCount, pImages, pDatas);
+}
+
+VkDeviceSize WrappedVulkan::vkGetPhysicalDeviceDescriptorSizeEXT(VkPhysicalDevice physicalDevice,
+                                                                 VkDescriptorType descriptorType)
+{
+  return ObjDisp(physicalDevice)->GetPhysicalDeviceDescriptorSizeEXT(physicalDevice, descriptorType);
+}
+
+VkResult WrappedVulkan::vkWriteResourceDescriptorsEXT(VkDevice device, uint32_t resourceCount,
+                                                      const VkResourceDescriptorInfoEXT *pResources,
+                                                      VkHostAddressRangeEXT *pDescriptors)
+{
+  VkImageViewCreateInfo wrappedImageView;
+  VkImageDescriptorInfoEXT wrappedImage;
+  VkResourceDescriptorDataEXT wrappedData = pResources->data;
+  switch(pResources->type)
+  {
+    case VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE:
+      wrappedImage = *wrappedData.pImage;
+      wrappedImageView = *wrappedImage.pView;
+      wrappedImage.pView = &wrappedImageView;
+      wrappedImageView.image = Unwrap(wrappedImageView.image);
+      wrappedData.pImage = &wrappedImage;
+      break;
+    default: abort();
+  }
+  VkResourceDescriptorInfoEXT wrappedInfo = *pResources;
+  wrappedInfo.data = wrappedData;
+  return ObjDisp(device)->WriteResourceDescriptorsEXT(Unwrap(device), resourceCount, &wrappedInfo,
+                                                      pDescriptors);
+}
+
+VkResult WrappedVulkan::vkWriteSamplerDescriptorsEXT(VkDevice device, uint32_t samplerCount,
+                                                     const VkSamplerCreateInfo *pSamplers,
+                                                     VkHostAddressRangeEXT *pDescriptors)
+{
+  return ObjDisp(device)->WriteSamplerDescriptorsEXT(Unwrap(device), samplerCount, pSamplers,
+                                                     pDescriptors);
+}
+
+VkResult WrappedVulkan::vkGetTensorOpaqueCaptureDataARM(VkDevice device, uint32_t tensorCount,
+                                                        const VkTensorARM *pTensors,
+                                                        VkHostAddressRangeEXT *pDatas)
+{
+  return ObjDisp(device)->GetTensorOpaqueCaptureDataARM(Unwrap(device), tensorCount, pTensors,
+                                                        pDatas);
+}
