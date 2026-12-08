@@ -683,7 +683,7 @@ void Reflector::CheckDebuggable(bool &debuggable, rdcstr &debugStatus) const
       // SPV_KHR_untyped_pointers
       case Capability::UntypedPointersKHR:
       {
-        supported = false;
+        supported = true;
         break;
       }
 
@@ -774,7 +774,7 @@ void Reflector::CheckDebuggable(bool &debuggable, rdcstr &debugStatus) const
       // SPV_EXT_descriptor_heap
       case Capability::DescriptorHeapEXT:
       {
-        supported = false;
+        supported = true;
         break;
       }
 

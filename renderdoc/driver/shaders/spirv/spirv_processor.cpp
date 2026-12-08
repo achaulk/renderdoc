@@ -977,6 +977,24 @@ void Processor::RegisterOp(Iter it)
   {
     RDCERR("Unhandled decoration group usage");
   }
+  else if(opdata.op == Op::UntypedVariableKHR)
+  {
+    OpUntypedVariableKHR decoded(it);
+
+    // only register global variables here
+    /* if(decoded.storageClass != rdcspv::StorageClass::Function)
+      globals.push_back(
+          Variable(decoded.resultType, decoded.result, decoded.storageClass, decoded.initializer));
+
+    if(decoded.storageClass == StorageClass::Workgroup)
+      m_ThreadScope |= ThreadScope::Workgroup;*/
+  }
+  else if(opdata.op == Op::TypeUntypedPointerKHR)
+  {
+    OpTypeUntypedPointerKHR decoded(it);
+    dataTypes[opdata.result] = dataTypes[opdata.result] =
+        DataType(opdata.result, Pointer(Id(), decoded.storageClass));
+  }
 }
 
 void Processor::UnregisterOp(Iter it)
